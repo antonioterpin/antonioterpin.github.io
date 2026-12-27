@@ -1,0 +1,102 @@
+---
+import DirectionLayout from "../../layouts/DirectionLayout.astro";
+import ResearchStudy from "../../components/ResearchStudy.astro";
+import ResearchFilm from "../../components/ResearchFilm.astro";
+import { directions } from "../../data/directions";
+import { publications } from "../../data/publications";
+---
+
+<DirectionLayout
+  direction="other"
+  title="Other work in learning and control"
+  description="We develop hard-constrained neural networks for parametric optimization, balance an inverted pendulum using a depth camera and use a single electromagnet to control transient ferrofluid shapes."
+  ogImage="/media/research/other/collage.webp"
+>
+  {/* Preserve links to the paper from before it moved to probability spaces. */}
+  <script is:inline define:vars={{ probability: directions.probability.href }}>
+    if (location.hash === "#stationary-lqg" || location.hash === "#dr-lqg") {
+      location.replace(probability + "#stationary-lqg");
+    }
+  </script>
+  <ResearchStudy id="motion-planning" title="Hard-constrained neural networks for parametric optimization">
+    <p>
+      We often need to solve the same optimization problem many times as its parameters change.
+      Can we train a neural network to predict a nearly optimal solution while ensuring that it
+      satisfies the constraints, even when those constraints change with the parameters?
+    </p>
+    <p>
+      With <a href="#pinet">Πnet</a>, we build the constraints into the network’s final layer.
+      For each set of parameters, this layer projects the network’s prediction onto the corresponding
+      convex set of feasible solutions. By differentiating through the projection, we can train the
+      network to minimize the objective evaluated at the feasible output.
+    </p>
+    <Fragment slot="visual">
+      <ResearchFilm
+        name="other/pinet" width={1024} height={512} timeline
+        label="Πnet trajectories"
+        description="Fifteen simulated vehicles move between the same two formations. On the right, the vehicles fan out across the workspace."
+      />
+      <figcaption class="inline-links">
+        In this <a href="https://github.com/antonioterpin/glitch">motion planning example</a>,
+        the parameters are the initial and final formations of 15 vehicles. Both plans respect the
+        same physical limits. On the left, we minimize control effort. On the right, we also reward
+        visiting preferred regions and covering more ground.
+        We animated the simulated trajectories from <a href={publications.pinet.arxiv}>Figure 12</a>.
+      </figcaption>
+    </Fragment>
+  </ResearchStudy>
+
+  <ResearchStudy id="pendulum" title="Balancing an inverted pendulum">
+    <p>
+      Can we balance a pendulum using an inexpensive <a href="#inverted-pendulum">time-of-flight camera</a>
+      looking up at it from below? To estimate the angle, we fit two circles inside the pendulum’s
+      outline in each depth image and trace the line through their centers.
+    </p>
+    <p>
+      We then use a Kalman filter to combine this measurement with the motion of the cart
+      and a model of the system. Once we know which way the pendulum is tipping and how quickly,
+      we can accelerate the cart to catch it. Starting near upright, we kept the pendulum
+      balanced in all trials.
+    </p>
+    <Fragment slot="visual">
+      <video
+        class="mx-auto block w-full max-w-[30rem]" width="480" height="480"
+        controls playsinline preload="metadata"
+        src="/media/research/other/pendulum.mp4" poster="/media/research/other/pendulum.webp"
+        aria-label="Balancing an inverted pendulum with depth camera feedback"
+      ></video>
+      <figcaption class="mx-auto max-w-[30rem]">
+        The depth image and fitted outline show how we estimate the pendulum’s angle.
+        The plots track that estimate, the cart’s position and the acceleration we command.
+      </figcaption>
+    </Fragment>
+  </ResearchStudy>
+
+  <ResearchStudy id="shape-control" title="Shaping ferrofluid in motion">
+    <p>
+      As a drop of <a href="#ferrofluid">ferrofluid</a> stretches and recoils in water, it can pass
+      through shapes it cannot hold at rest. Can we get the drop to form a triangle on cue
+      just by varying the current through a single fixed electromagnet?
+    </p>
+    <p>
+      We learn a model of the drop’s motion from physical experiments, then use it to train a
+      controller for each target through reinforcement learning. As the controller adjusts the
+      current in response to camera images, we measure how closely the drop overlaps the target.
+      Since a match can last just a fraction of a second, we average the overlap across a few
+      frames and reward each new best score.
+    </p>
+    <Fragment slot="visual">
+      <video
+        class="block w-full" width="1920" height="1080"
+        controls playsinline preload="metadata"
+        src="/media/research/other/ferrofluid.mp4" poster="/media/research/other/ferrofluid.webp"
+        aria-label="Ferrofluid shape control with deep reinforcement learning, from the apparatus and training method to the experiments"
+      ></video>
+      <figcaption class="inline-links">
+        We tested 20 target shapes. For the triangle, trained controllers met our
+        <a href="https://arxiv.org/html/2611.25232v1#S4.T2">matching criterion</a> in 122 of 150 trials,
+        compared with 0 of 150 for untrained controllers.
+      </figcaption>
+    </Fragment>
+  </ResearchStudy>
+</DirectionLayout>

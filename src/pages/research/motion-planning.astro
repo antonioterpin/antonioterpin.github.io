@@ -1,0 +1,158 @@
+---
+import DirectionLayout from "../../layouts/DirectionLayout.astro";
+import ResearchStudy from "../../components/ResearchStudy.astro";
+import ContactFamilies from "../../components/ContactFamilies.astro";
+import FormationStudy from "../../components/FormationStudy.astro";
+import FleetStudy from "../../components/FleetStudy.astro";
+import RoutingStudy from "../../components/RoutingStudy.astro";
+import ResearchFilm from "../../components/ResearchFilm.astro";
+import { directions } from "../../data/directions";
+import { patents } from "../../data/patents";
+import { publications } from "../../data/publications";
+
+// Deployment photos and trajectory plots cropped from Kamm et al., IROS 2026 (https://creativecommons.org/licenses/by/4.0/).
+const floating = publications["floating-robots"];
+const lake = "https://wayofwater.ethz.ch/project/hernerpark-lake-of-zurich-2025/";
+const venice = "https://wayofwater.ethz.ch/project/forte-marghera-venice-biennale-2025/";
+---
+
+<DirectionLayout
+  direction="motion"
+  title="Motion planning and coordination"
+  description="How we assign destinations and plan routes for a fleet, from collision-free choreography on Lake Zurich to a million robots in simulation."
+  ogImage="/media/research/way-of-water-zurich.webp"
+>
+  <p slot="intro">
+    How do we plan a path for one robot when every other robot is a moving obstacle?
+    We study this question at scales ranging from two robots passing each other to a million moving together in simulation.
+    On Lake Zurich, we put these ideas to work choreographing a fleet of 24 floating robots.
+  </p>
+
+  <figure class="lake">
+    <img src="/media/research/way-of-water-zurich.webp" width="1600" height="382" fetchpriority="high"
+      alt="Blue lights on floating robots form an X across Lake Zurich at night." />
+    <figcaption class="inline-links">
+      <a href="#way-of-water">Way of Water</a> on Lake Zurich.
+    </figcaption>
+  </figure>
+
+  <ResearchStudy title="When two robots meet">
+    <p>
+      Two robots start and finish at rest. Each has a destination and a deadline.
+      We want to minimize the total squared acceleration while keeping the robots a minimum distance apart.
+    </p>
+    <p>
+      A contact occurs when the robots are exactly that far apart. In the animation, the circles touch twice.
+      These two instants determine how the robots bend their paths to pass each other.
+    </p>
+    <Fragment slot="visual">
+      <ResearchFilm name="pair" width={800} height={500} timeline label="two-robot simulation"
+        description="Two simulated robots follow curved paths. The circles around their centers touch twice at the minimum permitted separation." />
+      <figcaption>Each circle’s radius is half the required distance between the robots. The dashed line joins the two robots.</figcaption>
+    </Fragment>
+  </ResearchStudy>
+
+  <ContactFamilies />
+
+  <ResearchStudy title="Planning for a million">
+    <p>
+      We first plan each path independently. Wherever two robots would get too close, we add a contact.
+      We then adjust where and when those contacts happen and reconstruct the paths between them.
+    </p>
+    <p>
+      In our largest simulation, a million robots moved from a grid into a double helix.
+      The largest group connected by contacts had just 16 robots. A single workstation planned the entire maneuver in under nine minutes.
+    </p>
+    <p><a href="https://github.com/jankammeth/sci">Solver and examples</a></p>
+    <Fragment slot="visual">
+      <ResearchFilm name="helix" width={800} height={500} timeline label="double helix simulation"
+        description="A simulation of 1,000 robots leaving a rectangular grid and assembling a double helix. Color indicates which strand each robot joins." />
+      <figcaption>A smaller simulation with 1,000 robots. Blue and gold mark the two strands of the helix.</figcaption>
+    </Fragment>
+  </ResearchStudy>
+
+  <section id="way-of-water">
+    <ResearchStudy title="Way of Water">
+      <p>
+        For the <a href="https://wayofwater.ethz.ch/">Way of Water</a> performances, the choreographer specifies a few formations.
+        Our planner for floating robots fills in the motion between them. The choreographer can adjust a formation and see new paths within seconds.
+      </p>
+      <p>
+        With Aswin Ramachandran, we tested this planner with up to 500 simulated boats.
+        The real fleet performed on <a href={lake}>Lake Zurich</a> and at the 2025 Venice Biennale.
+      </p>
+      <p class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href="https://www.youtube.com/watch?v=G4cM6xbG7PA">Watch the Venice performance</a>
+        <a href={floating.website}>Way of Water research</a>
+      </p>
+      <Fragment slot="visual">
+        <img src="/media/research/way-of-water-venice.webp" width="1087" height="640" loading="lazy"
+          alt="Floating robots illuminated in gold at the waterfront in Venice." />
+        <figcaption class="inline-links">
+          <a href={venice}>Forte Marghera, Venice</a>. The robots trace an arc in front of the audience.
+        </figcaption>
+      </Fragment>
+    </ResearchStudy>
+
+    <div class="grid sm:grid-cols-2 mt-8 gap-6 lg:gap-14">
+      <FormationStudy name="zurich" location="Lake Zurich"
+        description="A sequence of planned positions for sixteen robots moving from a circle into a staggered formation.">
+        Paths for 16 of the 24 robots in one transition.
+      </FormationStudy>
+      <FormationStudy name="venice" location="Venice"
+        description="A sequence of planned positions for eight robots coming together from an arc.">
+        Eight robots converge on the next formation.
+      </FormationStudy>
+    </div>
+  </section>
+
+  <section id="assignment">
+    <h2 class="display text-2xl md:text-3xl mb-4">Who goes where?</h2>
+    <div class="inline-links grid md:grid-cols-2 gap-4 md:gap-10 lg:gap-14 mb-6 text-pretty text-ink-2 leading-relaxed md:text-[1.0625rem]">
+      <p>
+        Before we plan the boats’ trajectories, we have to decide which boat takes each
+        position in the next formation. To study this
+        <a href={directions.probability.href + "#assignment"}><span class="whitespace-nowrap">high-level</span> allocation problem</a>
+        in isolation, imagine four drones flying at different heights so they can cross
+        paths without colliding. If we send each drone to its nearest flag, three head
+        for flag 2. Which one should get it?
+      </p>
+      <p>
+        Our <a href="#dp-probability-spaces">separation principle for control</a>
+        lets us answer in two steps. First, we use dynamic programming to find the
+        shortest route from each drone to each flag. We then use optimal transport
+        to assign one drone per flag while minimizing the total number of moves.
+        This sends B to flag 2 and takes 49 moves across the fleet.
+      </p>
+    </div>
+    <FleetStudy />
+  </section>
+
+  <RoutingStudy />
+
+  <section slot="after-papers" id="patents" class="mt-10">
+    <h2 class="display text-2xl md:text-3xl mb-5">Patents</h2>
+    <ul class="border-y border-line divide-y divide-line">
+      {patents.map((patent) => (
+        <li class="py-5">
+          <h3 class="text-[1.0625rem] font-semibold leading-snug tracking-tight text-pretty">
+            <a href={patent.url} class="hover:text-accent hover:underline underline-offset-3">{patent.title}</a>
+          </h3>
+          <p class="mt-1 text-[0.9375rem] leading-relaxed text-ink-2">{patent.authors.join(", ")}</p>
+          <p class="mt-1 text-sm text-muted">{patent.jurisdiction} · {patent.year}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</DirectionLayout>
+
+<style>
+  img {
+    width: 100%;
+  }
+
+  .lake img {
+    object-fit: cover;
+    min-height: 12rem;
+  }
+</style>

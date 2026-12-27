@@ -1,0 +1,346 @@
+---
+import DirectionLayout from "../../layouts/DirectionLayout.astro";
+import ResearchFilm from "../../components/ResearchFilm.astro";
+import RoutingStudy from "../../components/RoutingStudy.astro";
+import ProbabilityFigure from "../../components/ProbabilityFigure.astro";
+import FleetStudy from "../../components/FleetStudy.astro";
+import { directions } from "../../data/directions";
+import { publications } from "../../data/publications";
+
+const intro = "We use the geometry of optimal transport to study how probability distributions evolve, what we can learn from observing them and how we can steer them.";
+---
+
+<DirectionLayout
+  direction="probability"
+  description={intro}
+  ogImage="/media/research/probability/transport.webp"
+>
+  <Fragment slot="intro">
+    <p>{intro}</p>
+    <p class="mt-2 text-[.9375rem]">
+      <a href="/projects/separation-principles-via-ot/separation-via-ot-slides.pdf">SIAM slides on separation principles</a>
+    </p>
+  </Fragment>
+
+  <FleetStudy eager />
+
+  <section class="control inline-links" id="assignment">
+    <h2 class="display text-2xl md:text-3xl mb-4">Who goes where?</h2>
+    <div class="grid md:grid-cols-2 gap-4 md:gap-10 lg:gap-14">
+      <p>
+        If we send each drone to its nearest flag, A, B and C all head for flag 2.
+        To decide which one to send there, we need to know what the others would give up.
+        For instance, A could reach its next closest flag in just two extra moves,
+        whereas B would need five more and C would need three.
+      </p>
+      <p>
+        Our <a href="#dp-probability-spaces">separation principle for control</a> lets us
+        find the shortest routes for one drone at a time using dynamic programming.
+        Once we have filled in the table this way, we use optimal transport to pick one
+        entry per row and column so that the sum is as small as possible. We end up
+        sending B to flag 2, with 49 moves in total across the fleet.
+      </p>
+    </div>
+    <details class="derivation">
+      <summary>When does this give the exact optimum?</summary>
+      <p>
+        Because the drones are interchangeable, we can describe the fleet by a probability
+        distribution. With a quarter of the mass at each drone’s position, our goal is to
+        move a quarter to each flag.
+      </p>
+      <p>
+        We can also specify formations along the way, for instance by asking the drones
+        to form a line before reaching the flags. The separation remains exact when each
+        drone follows its own deterministic dynamics and we use optimal transport costs
+        at every time step.
+      </p>
+      <p>
+        In that case, we use dynamic programming to compute what it costs one drone to
+        follow each possible sequence of targets. We then use multi-marginal optimal
+        transport to assign those sequences across the fleet.
+      </p>
+      <p>
+        Avoiding collisions, however, makes each drone’s route depend on the others.
+        We study how to plan such routes together in our work on
+        <a href={directions.motion.href}>motion planning</a>.
+      </p>
+    </details>
+  </section>
+
+  <RoutingStudy />
+
+  <section class="control inline-links" id="policy">
+    <h2 class="display text-balance text-2xl md:text-3xl mb-4">Trust regions in reinforcement learning</h2>
+    <div class="grid md:grid-cols-2 gap-4 md:gap-10 lg:gap-14">
+      <p>
+        Whether we are learning to route a fleet or to control a single robot, we face
+        a common problem in reinforcement learning. We use rewards collected under the
+        current policy to predict how a new one would perform, yet a large update can
+        take us into unfamiliar states where those predictions become unreliable.
+        So how far should we let the policy change?
+      </p>
+      <p>
+        One approach is to seek the best predicted improvement within a <em>trust region</em>
+        of nearby policies. But what counts as nearby? If we change a deterministic
+        steering command from 10° to 11°, each policy assigns zero probability to the
+        other’s action. The Kullback–Leibler (KL) divergence is therefore infinite,
+        just as it would be for a change to 90°.
+      </p>
+    </div>
+    <p class="mt-4 max-w-[80ch] text-pretty text-ink-2 leading-relaxed md:text-[1.0625rem]">
+      In <a href="#ot-trpo">OT-TRPO</a>, we define the trust region by limiting the average
+      cost of moving probability between actions. For steering, we can use the angle between
+      commands as that cost, so a 1° adjustment is much cheaper than an 80° turn. With this
+      formulation, we can recover the optimal update by solving a convex problem in just
+      one variable, even when both states and actions are continuous.
+    </p>
+    <details class="derivation">
+      <summary>Why does one variable suffice?</summary>
+      <p>
+        We impose a single budget on the average transport cost across the states we
+        visit, so one Lagrange multiplier sets the price per unit of transport. Given
+        that price, we can choose each replacement action independently by maximizing
+        the estimated gain minus what we pay to switch.
+      </p>
+      <p>
+        That leaves just the price to optimize in the dual problem. If several actions
+        tie at the optimal price, we can split probability among them to meet the budget.
+        We derive the dual problem and recover the policy in
+        <a href={publications["ot-trpo"].arxiv}>Theorem 1 and Corollary 2</a>.
+      </p>
+    </details>
+    <figure class="mt-6">
+      <ProbabilityFigure name="policy" label="Cliff Walking attempts" light
+        description="After falling four times on its first attempt, the agent reaches the flag for the first time on attempt 32 in 34 moves. By attempt 200 it takes the shortest route in 13 moves." />
+      <figcaption>
+        A fall costs 100 points while a regular step costs just one, so the agent has
+        a strong incentive to avoid the cliff.
+        Yet each update can shift at most one percentage point of probability on average
+        across the states visited. To see how these small changes add up, compare the bars
+        at the starting square across three attempts from the same training run.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="control inline-links" id="diffusion">
+    <h2 class="display text-2xl md:text-3xl mb-4">When we can measure each cell only once</h2>
+    <div class="grid md:grid-cols-2 gap-4 md:gap-10 lg:gap-14">
+      <div class="space-y-4">
+        <p>
+          When we update a policy, we choose how to redistribute probability among actions.
+          What if we can only watch a distribution change? For example, we can take snapshots
+          of gene expression as human embryonic stem cells differentiate. Since sequencing
+          destroys each cell, however, every snapshot captures a different group.
+        </p>
+        <p>
+          To explain these changes, we model each transition between snapshots as a
+          <a href="#jko-step">Jordan–Kinderlehrer–Otto (JKO) step</a>, in which the next
+          distribution of cell states minimizes its energy plus the cost of transporting
+          mass from the previous distribution.
+        </p>
+      </div>
+      <div class="space-y-4">
+        <p>
+          Suppose that energy is the average of a potential over the population. How can we
+          learn the potential if we never see where any one cell went? By applying the
+          <a href="#optimality">first-order optimality conditions</a> for the JKO step,
+          we prove a separation principle for estimation.
+        </p>
+        <p>
+          For the drones, we had to compute route costs before we could assign destinations.
+          Here we can reverse the order. Because we observe both distributions, we can
+          compute an optimal transport plan without knowing the potential. With those
+          matches fixed, we use
+          <a href="#jkonet-star">JKOnet*</a> to fit the potential whose downhill slopes best
+          explain the displacements between matched states.
+        </p>
+      </div>
+    </div>
+    <figure class="mt-6">
+      <ProbabilityFigure name="diffusion" label="stem cell snapshots"
+        description="Across five RNA snapshots over 27 days, the cloud of cell states spreads upwards and shifts left as the gold contours of the learned potential change." />
+      <figcaption>
+        Each blue dot represents the RNA profile of one cell, while the gold curves connect
+        states of equal potential. We show 900 cells in each of five snapshots taken over 27 days
+        (<a href={publications["jkonet-star"].arxiv}>Figure 5</a>). We fit the model using five
+        principal components of gene expression but plot only the first two. Since individual
+        trajectories are unknown, the paths illustrate one possible matching in this plane.
+        <a class="inline-block" href={publications["jkonet-star"].video}>Watch the NeurIPS oral presentation</a>
+      </figcaption>
+    </figure>
+    <p id="equilibrium" class="mt-5 max-w-[76ch] text-pretty text-ink-2 leading-relaxed md:text-[1.0625rem]">
+      As the cloud spreads, can we distinguish drift down the potential from random
+      fluctuations in gene expression? At equilibrium, we cannot tell the two apart
+      because a stronger drift can offset stronger diffusion. For the
+      <a href="#gradient-flow-sdes">gradient-flow models</a> we study, however, we can
+      uniquely identify both drift and diffusivity by observing the distribution of
+      cell states throughout any interval in which it changes.
+    </p>
+  </section>
+
+  <section id="generation" class="inline-links">
+    <h2 class="display text-2xl md:text-3xl mb-4">From noise to images</h2>
+    <p class="max-w-[76ch] text-pretty text-ink-2 leading-relaxed md:text-[1.0625rem]">
+      In the cell experiment, we learned an energy from a sequence of snapshots.
+      What if we choose the sequence ourselves? In <a href="#energy-matching">Energy Matching</a>,
+      we construct a path from noise to images and use the same
+      <a href="#jko-step">optimality conditions</a> as in JKOnet* to learn an energy
+      function that guides samples along that path.
+    </p>
+    <figure class="mt-5">
+      {/* First three rows of github.com/m1balcerak/EnergyMatching/blob/main/media/cifar10_FID_3_3.gif */}
+      <ResearchFilm name="probability/energy" width={684} height={208} timeline
+        label="image generation"
+        description="Each square starts as random noise. Cars, animals, ships and other objects emerge as the model generates each image." />
+      <figcaption>After training on CIFAR-10, our model generates these 32 × 32 pixel images from noise.</figcaption>
+    </figure>
+  </section>
+
+  <section class="control inline-links" id="optimality">
+    <h2 class="display text-balance text-2xl md:text-3xl mb-4">Tools for optimization in Wasserstein space</h2>
+    <div class="max-w-[76ch] space-y-4">
+      <p>
+        At heart, all these projects involve solving optimization problems in the space of
+        probability distributions. For the fleet, we choose a joint distribution over drones
+        and flags. In reinforcement learning, we choose a distribution over actions, while
+        in a JKO step we look for the next distribution of cell states.
+      </p>
+      <p>
+        In our work on <a href="#variational-analysis-wasserstein">variational analysis</a>,
+        we developed a Swiss Army knife for these problems. It lets us differentiate
+        costs, account for constraints and derive
+        <a href={publications["variational-analysis-wasserstein"].website}>first-order optimality conditions</a>
+        much as we would in Euclidean space.
+      </p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4 md:gap-10 lg:gap-14 mt-6">
+      <p>
+        To see the parallel, suppose we can move a point in the plane by at most one unit.
+        How do we make <i>x</i> + <i>y</i> as small as possible? Since each diagonal
+        line joins points with the same value of <i>x</i> + <i>y</i>, we can slide
+        the green line down and to the left until it just touches the unit circle.
+        There, the gradient of the objective and the outward normal point in opposite directions.
+      </p>
+      <p>
+        Now replace the point by a probability distribution and Euclidean distance by
+        Wasserstein distance. How do we minimize the <em>average</em> of <i>x</i> + <i>y</i>
+        while staying within one unit of the initial distribution? Where we used a
+        single arrow to describe the displacement of a point, we now use a collection
+        of arrows to describe an optimal transport plan.
+      </p>
+    </div>
+    <figure class="mt-6">
+      <ProbabilityFigure name="optimality" label="Euclidean and Wasserstein optima" light
+        description="A single point moves one unit down and left. The optimal transport arrows for a distribution all take exactly the same step, decreasing the mean of x plus y by the square root of two." />
+      <figcaption>
+        The arrows connect the red starting points to the blue squares. For a single point,
+        we limit the length of its arrow. For a distribution, we limit the root mean square
+        of the arrow lengths, so individual arrows can be longer than one unit.
+        Adapted from <a href={publications["variational-analysis-wasserstein"].arxiv}>Figure 1</a>.
+      </figcaption>
+    </figure>
+    <p class="mt-5 max-w-[76ch] text-pretty text-ink-2 leading-relaxed md:text-[1.0625rem]">
+      In Euclidean space, the Lagrange condition for the optimal displacement <i>v</i> is
+      <span class="whitespace-nowrap">(1, 1) + 2<i>λv</i> = 0</span>.
+      In Wasserstein space, we obtain <em>the same equation for every arrow</em>,
+      with a single multiplier <i>λ</i> for the entire distribution. Since the equation
+      fixes both the direction and the length of each arrow, we move the whole cloud
+      exactly as we would move one point, one unit diagonally down and to the left.
+    </p>
+    <details class="derivation">
+      <summary>Why can we separate matching from estimation in JKOnet*?</summary>
+      <p id="jko-step">
+        When we model the cell population with a Jordan–Kinderlehrer–Otto (JKO) step,
+        we minimize the energy of the next distribution plus the cost of moving mass to it.
+        For snapshots taken <i>τ</i> units of time apart, this cost is the squared Wasserstein distance between
+        them divided by 2<i>τ</i>.
+      </p>
+      <p>
+        Since the sum is minimal, the first-order changes in the two terms must balance.
+        When the energy comes from a potential <i>V</i> alone, this balance implies that
+        there is an optimal transport plan
+        for which almost every matched pair of states <i>x</i> and <i>y</i> satisfies
+      </p>
+      <math display="block" aria-label="The displacement y minus x divided by tau equals the negative gradient of V at y.">
+        <mfrac><mrow><mi>y</mi><mo>−</mo><mi>x</mi></mrow><mi>τ</mi></mfrac>
+        <mo>=</mo><mo>−</mo><mo>∇</mo><mi>V</mi><mo>(</mo><mi>y</mi><mo>)</mo>
+      </math>
+      <p>
+        Because the snapshots give us both distributions, we can solve the transport
+        problem once and compute the left side before we know <i>V</i>. We then keep
+        those matches fixed and fit <i>V</i> by minimizing the mean squared difference
+        between the two sides, evaluating the gradient at each arrival point <i>y</i>.
+      </p>
+      <p>
+        The same argument extends to energies that also account for interactions and diffusion,
+        as we show in <a href={publications["jkonet-star"].arxiv}>Propositions 3.1 and 3.2</a>.
+        If the energy is linear in its parameters, the resulting fit reduces to linear least squares.
+      </p>
+    </details>
+    <details class="derivation">
+      <summary>How can we design a controller when the noise distributions are uncertain?</summary>
+      <p>
+        Suppose we have Gaussian models for the disturbances acting on a system and for
+        the noise in our measurements. How much do we trust these models? In our work on
+        <a href="#stationary-lqg">distributionally robust control</a>, we bound the Wasserstein
+        distance between each model and the corresponding noise distribution.
+      </p>
+      <p>
+        We then seek a controller that minimizes the worst-case expected cost over all
+        distributions within those bounds. Assuming independent, zero-mean and stationary
+        noise, we show that a linear policy based on the measurements is optimal.
+      </p>
+    </details>
+  </section>
+</DirectionLayout>
+
+<style>
+  /* Chrome adds unusable controls over the static poster when scripts are off. */
+  @media (scripting: none) {
+    #generation :global(video::-webkit-media-controls) { display: none !important; }
+  }
+
+  /* Keep five complete columns of the original sample grid on narrow screens. */
+  @media (max-width: 40rem) {
+    #generation :global(video) {
+      height: calc(100cqw * 104 / 172);
+      object-fit: cover;
+      object-position: left;
+    }
+  }
+
+  .derivation {
+    max-width: 76ch;
+    margin-top: .65rem;
+    color: var(--color-ink-2);
+    font-size: .9375rem;
+    line-height: 1.65;
+  }
+
+  summary {
+    cursor: pointer;
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  summary:hover {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .derivation math {
+    margin-block: 1rem;
+    font-size: 1.15rem;
+  }
+
+  .derivation p {
+    margin-top: .5rem;
+  }
+
+  .control > div p {
+    color: var(--color-ink-2);
+    font-size: clamp(1rem, 2vw, 1.0625rem);
+    line-height: 1.625;
+    text-wrap: pretty;
+  }
+</style>

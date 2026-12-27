@@ -1,95 +1,75 @@
 ---
-const pathname = Astro.url.pathname;
-const isActive = (href: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
-
-const items = [
-  { href: "/#about", label: "About" },
-  { href: "/research", label: "Research" },
-  { href: "/teaching", label: "Teaching" },
-  { href: "/experience", label: "Experience" },
-  { href: "/awards", label: "Awards" },
-  { href: "/pet-projects", label: "Pet projects" },
-  { href: "/bookshelf", label: "Bookshelf" },
-];
+const { pathname } = Astro.url;
+const page = pathname.replace(/\/$/, "");
+const isWork = pathname.startsWith("/research/") || pathname.startsWith("/projects/");
+const isMisc = ["/bookshelf", "/pet-projects"].includes(page);
 ---
 
-<header
-  class="sticky top-0 z-40 border-b border-[color:var(--color-line)] bg-[color:var(--color-paper)]/85 backdrop-blur"
->
-  <div class="shell flex items-center justify-between h-16 gap-6">
-    <a href="/" class="flex items-center gap-3 group">
-      <span class="font-display font-semibold tracking-tight text-[color:var(--color-ink)]">
-        Antonio Terpin
-      </span>
-    </a>
-    <nav aria-label="Primary" class="hidden md:block">
-      <ul class="flex items-center gap-5 text-sm">
-        {
-          items.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                class:list={[
-                  "transition-colors hover:text-[color:var(--color-accent)]",
-                  isActive(item.href)
-                    ? "text-[color:var(--color-ink)] font-medium"
-                    : "text-[color:var(--color-muted)]",
-                ]}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <details class="md:hidden relative">
-      <summary
-        class="list-none cursor-pointer p-2 -mr-2 text-[color:var(--color-ink)] select-none"
-        aria-label="Menu"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-        >
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="17" x2="20" y2="17"></line>
+<header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+  <div class="shell flex flex-wrap items-center justify-between gap-x-2 min-h-14 md:min-h-16">
+    <a href="/" class="hidden min-[36rem]:block font-display font-semibold tracking-tight">Antonio Terpin</a>
+    <nav aria-label="Primary" class="flex flex-wrap justify-between w-full min-[36rem]:w-auto gap-x-2 min-[36rem]:gap-x-5 sm:gap-x-7 text-sm">
+      <a href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</a>
+      <a href="/#works" aria-current={isWork ? "location" : undefined}>Works</a>
+      <a href="/teaching/" aria-current={page === "/teaching" ? "page" : undefined}>Teaching &amp; supervision</a>
+      <a href="/#misc" aria-current={isMisc ? "location" : undefined}>Misc</a>
+      <a href="/media/material/Antonio_Terpin_CV.pdf" download class="gap-1" aria-label="Download CV (PDF)">
+        CV
+        <svg class="max-[24rem]:hidden" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M2.5 11v2.5h11V11"/>
         </svg>
-      </summary>
-      <nav
-        aria-label="Mobile"
-        class="absolute right-0 top-full mt-2 w-56 rounded-md border border-[color:var(--color-line)] bg-[color:var(--color-paper)] shadow-lg"
-      >
-        <ul class="py-2 text-sm">
-          {
-            items.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  class:list={[
-                    "block px-4 py-2 hover:bg-[color:var(--color-paper-2)]",
-                    isActive(item.href)
-                      ? "text-[color:var(--color-ink)] font-medium"
-                      : "text-[color:var(--color-muted)]",
-                  ]}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </details>
+      </a>
+    </nav>
   </div>
 </header>
+
+<style>
+  @media (max-width: 25rem) {
+    .shell { padding-inline: 1rem; }
+  }
+
+  @media (max-width: 22rem) {
+    .shell { padding-inline: .75rem; }
+    nav { font-size: .8125rem; letter-spacing: -.02em; }
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-muted);
+  }
+
+  nav a:hover, nav a[aria-current] {
+    color: var(--color-accent);
+  }
+
+  nav a[aria-current] {
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  const about = document.getElementById("about");
+  const misc = document.getElementById("misc");
+  if (about && misc && "IntersectionObserver" in window) {
+    const home = document.querySelector<HTMLAnchorElement>('header nav a[href="/"]')!;
+    const works = document.querySelector<HTMLAnchorElement>('header nav a[href="/#works"]')!;
+    const miscLink = document.querySelector<HTMLAnchorElement>('header nav a[href="/#misc"]')!;
+    let inAbout = true;
+    let inMisc = false;
+    // Keep Works active while only part of the short Misc section is visible.
+    const miscThreshold = 0.99;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === about) inAbout = entry.isIntersecting;
+        if (entry.target === misc) inMisc = entry.intersectionRatio >= miscThreshold;
+      }
+      home.ariaCurrent = inAbout ? "page" : null;
+      works.ariaCurrent = !inAbout && !inMisc ? "location" : null;
+      miscLink.ariaCurrent = !inAbout && inMisc ? "location" : null;
+    }, { rootMargin: "-100px 0px 0px", threshold: [0, miscThreshold] });
+    observer.observe(about);
+    observer.observe(misc);
+  }
+</script>

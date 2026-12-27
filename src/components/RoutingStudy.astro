@@ -1,0 +1,36 @@
+---
+import ResearchStudy from "./ResearchStudy.astro";
+import ProbabilityFigure from "./ProbabilityFigure.astro";
+---
+
+<ResearchStudy title="Learning to route a fleet" id="routing">
+  <p>
+    For the drones, the length of a route told us exactly what it would cost. Now suppose
+    we dispatch drivers in Manhattan, where a single red light can delay the closest driver.
+    Can we still separate routing from assignment when travel times are uncertain?
+  </p>
+  <p>
+    We can start by matching drivers to deliveries using the shortest expected travel time
+    for each pair. As traffic changes, we can always keep that assignment, but we might
+    do better by revising it. The expected cost of keeping the original assignment
+    therefore gives us an upper bound on the best achievable cost.
+  </p>
+  <p>
+    In <a href="#cooperative-marl">SALT</a>, we use reinforcement learning to train
+    a single routing policy that all drivers share. During each training episode,
+    we keep assignments fixed so that each driver can focus on reaching a given
+    destination. Once the policy is trained, we update the assignment at each
+    routing decision as traffic changes, while each driver uses the same policy
+    to choose the next turn.
+  </p>
+  <Fragment slot="visual">
+    <ProbabilityFigure name="manhattan" label="Manhattan routes"
+      description="Vehicles leave three depots in Lower Manhattan and follow the streets to their destinations, marked by gold squares." />
+    <figcaption class="inline-links">
+      We show 50 simulated routes at an illustrative speed. When we trained <span class="whitespace-nowrap">SALT-Q</span> with 20
+      vehicles and tested it with 100 without retraining, travel times fell by a median of
+      <a href="#cooperative-marl">21.3%</a> relative to a static shortest-path planner.
+      Street data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+    </figcaption>
+  </Fragment>
+</ResearchStudy>

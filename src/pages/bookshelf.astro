@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import SectionHeader from "../components/SectionHeader.astro";
-import { books, readingPicks } from "../data/bookshelf";
+import { books } from "../data/bookshelf";
 import { essays, podcasts, courses } from "../data/bookmarks";
 ---
 
@@ -18,15 +18,13 @@ import { essays, podcasts, courses } from "../data/bookmarks";
     <div class="max-w-2xl">
       <h1 class="display text-4xl md:text-5xl text-[color:var(--color-ink)]">Bookshelf.</h1>
       <p class="mt-4 text-lg text-[color:var(--color-ink-2)] leading-relaxed">
-        Reading is one of the best things you can do. I haven't read all of
-        these — favourites are in <span class="text-[color:var(--color-accent)]"
-          >accent colour</span
-        >. They are listed in no particular order.
+        Some of these books are still on our reading list.
+        We have highlighted our <span class="text-[color:var(--color-accent)]">favourites in blue</span>.
       </p>
     </div>
   </section>
 
-  <section>
+  <section id="reading-picks">
     <div class="shell pb-10 md:pb-12">
       <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1.5 text-[15px]">
         {books.map((b) => (
@@ -39,24 +37,6 @@ import { essays, podcasts, courses } from "../data/bookmarks";
           </li>
         ))}
         <li class="text-[color:var(--color-muted)] italic">… more soon.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="reading-picks" class="rule scroll-mt-24">
-    <div class="shell py-12 md:py-16">
-      <SectionHeader title="Reading picks, by year." />
-      <ul class="grid gap-5">
-        {readingPicks.map((r) => (
-          <li class="border border-[color:var(--color-line)] rounded-sm p-5 bg-[color:var(--color-paper)]">
-            <div class="text-xs font-mono text-[color:var(--color-muted)] uppercase tracking-wider mb-2">
-              {r.year}
-            </div>
-            <p class="text-[15px] text-[color:var(--color-ink-2)] leading-relaxed">
-              {r.text}
-            </p>
-          </li>
-        ))}
       </ul>
     </div>
   </section>
@@ -101,10 +81,6 @@ import { essays, podcasts, courses } from "../data/bookmarks";
                 </a>
               </li>
             ))}
-            <li class="text-[color:var(--color-muted)] italic">
-              … but I rarely listen to podcasts/music nowadays — I prefer
-              thinking/doing nothing.
-            </li>
           </ul>
         </div>
         <div>

@@ -5,7 +5,16 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   site: "https://antonioterpin.com",
-  integrations: [mdx(), sitemap()],
+  redirects: {
+    "/awards": "/media/material/Antonio_Terpin_CV.pdf",
+    "/experience": "/media/material/Antonio_Terpin_CV.pdf",
+    "/research/learning-under-constraints": "/research/other/#motion-planning",
+    "/research/control-from-first-principles": "/research/other/#pendulum",
+  },
+  integrations: [
+    mdx(),
+    sitemap({ filter: (url) => new URL(url).pathname !== "/research/" }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

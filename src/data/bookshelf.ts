@@ -60,25 +60,3 @@ export const books: Book[] = [
   { title: "Outliers", favourite: true },
   { title: "How the world really works", favourite: true },
 ];
-
-export interface ReadingPick {
-  year: number;
-  text: string;
-}
-
-export const readingPicks: ReadingPick[] = [
-  {
-    year: 2025,
-    text: "The Computer and the Brain (von Neumann), Build (Fadell).",
-  },
-  {
-    year: 2024,
-    text:
-      "Elementary fluid dynamics (Acheson), The art of doing science and engineering (Hamming), Biology (Campbell), Why Greatness Cannot Be Planned (Stanley, Lehman), Lessons of History (Durant).",
-  },
-  {
-    year: 2023,
-    text:
-      "Optimization by Vector Space methods (Luenberger), Variational Analysis (Rockafellar), Gradient Flows (Ambrosio, Gigli and Savaré), The British Industrial Revolution in Global Perspective (Allen), Entangled Life (Sheldrake), How To Be a Founder (Bentinck), The defining decade (Jay), Radical Candor (Scott).",
-  },
-];

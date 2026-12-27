@@ -1,0 +1,69 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import PublicationCard from "../components/PublicationCard.astro";
+import { directions } from "../data/directions";
+import { publications } from "../data/publications";
+
+interface Props {
+  direction: Exclude<keyof typeof directions, "flow">;
+  title?: string;
+  description: string;
+  ogImage?: string;
+}
+
+const { direction, description, ogImage } = Astro.props;
+const title = Astro.props.title ?? directions[direction].title;
+const works = directions[direction].papers.map((id) => ({ id, paper: publications[id] }));
+---
+
+<BaseLayout title={title} description={description} ogImage={ogImage}>
+  <div class="shell pt-8 md:pt-12">
+    <h1 class="display text-balance">{title}</h1>
+    {Astro.slots.has("intro") && (
+      <div class="intro inline-links mt-5 text-pretty leading-relaxed text-ink-2 md:text-lg">
+        <slot name="intro" />
+      </div>
+    )}
+    <div class="studies">
+      <slot />
+    </div>
+    <section id="papers" class="mt-12 md:mt-16">
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2 mb-5">
+        <h2 class="display text-2xl md:text-3xl">{works.length > 1 ? "Papers" : "Paper"}</h2>
+        {works.some(({ paper }) => paper.authors.some(name => name.endsWith("*"))) &&
+          <span class="text-sm text-muted">* Equal contribution</span>}
+      </div>
+      <ul class="border-y border-line divide-y divide-line">
+        {works.map(({ id, paper }) => (
+          <li id={id} class="py-5"><PublicationCard paper={paper} /></li>
+        ))}
+      </ul>
+    </section>
+    <slot name="after-papers" />
+  </div>
+</BaseLayout>
+
+<style>
+  h1 {
+    font-size: clamp(min(2.15rem, 9vw), 4.35vw, 3.5rem);
+    line-height: 1.08;
+  }
+
+  .intro {
+    max-width: 76ch;
+  }
+
+  .studies {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+    margin-top: 2rem;
+  }
+
+  .studies :global(figcaption) {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    line-height: 1.55;
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+  }
+</style>

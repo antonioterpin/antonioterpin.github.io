@@ -1,0 +1,107 @@
+---
+import ProbabilityFigure from "./ProbabilityFigure.astro";
+import { assignment, fleet, robots, rowTimes, stages, targets } from "../lib/fleet";
+
+interface Props {
+  eager?: boolean;
+}
+const { eager } = Astro.props;
+---
+
+<figure id="formation">
+  <ProbabilityFigure name="transport" eager={eager} label="fleet assignment"
+    description="After finding the shortest routes around the obstacles, we assign one drone to each flag so that the four drones make as few moves as possible.">
+    <div slot="stages" role="group" aria-label="Fleet animation stages" class="steps">
+      {stages.map(({ title, seek }, i) => (
+        <button type="button" disabled data-seek={seek} aria-current={i === 2 ? "step" : undefined}>
+          <span>{i + 1}</span> {title}
+        </button>
+      ))}
+    </div>
+
+    <div class="costs">
+      <table>
+        <caption>Moves to each flag</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Drone</span></th>
+            {targets.map((_, j) => <th scope="col"><span class="sr-only">Flag </span>{j + 1}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {fleet.map(({ moves }, i) => (
+            <tr>
+              <th scope="row">
+                <button type="button" disabled data-seek={rowTimes[i]} aria-label={`Show routes for drone ${robots[i]}`}>{robots[i]}</button>
+                <span>{robots[i]}</span>
+              </th>
+              {moves.map((cost, j) => (
+                <td class:list={{ selected: assignment.goals[i] === j }}>
+                  <span>{cost}</span>
+                  {assignment.goals[i] === j && <span class="sr-only chosen"> assigned</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="result" data-result>Minimum total · {assignment.total} moves</div>
+    </div>
+  </ProbabilityFigure>
+  <figcaption class="inline-links">
+    As in <a href="https://www.youtube.com/watch?v=FXvsDCt4pjQ&t=2555s">Nicolas Lanzetti’s talk</a>,
+    we want to reach every flag in as few horizontal and vertical moves as possible.
+    <span class="interactive-hint">Select a drone’s letter to compare its routes.</span>
+  </figcaption>
+</figure>
+
+<style>
+  #formation:has(:disabled) .interactive-hint { display: none; }
+  .steps {
+    display: flex;
+    gap: clamp(.85rem, 3vw, 2rem);
+    padding-inline: clamp(.75rem, 2.5vw, 1.75rem);
+    color: #b4c6d6;
+    border-bottom: 1px solid var(--line);
+  }
+  .steps:has(button:disabled) { display: none; }
+  button { min-height: 44px; cursor: pointer; }
+  .steps button { border-block: 2px solid transparent; }
+  .steps button[aria-current] { color: var(--accent); border-bottom-color: currentColor; }
+  .steps span { margin-right: .25em; font-variant-numeric: tabular-nums; opacity: .8; }
+  .costs {
+    text-align: center;
+    font-size: clamp(.9rem, 1.6vw, 1.125rem);
+    padding: .8rem clamp(.8rem, 2.4vw, 2rem) .5rem .5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table { width: 100%; table-layout: fixed; border-spacing: 3px; border-collapse: separate; }
+  caption { text-align: left; padding-left: .4rem; margin-bottom: .35rem; }
+  th { font-weight: 600; }
+  thead th { color: #ffc275; padding-bottom: .3rem; }
+  tbody button { width: 100%; color: var(--accent); border-radius: .2rem; }
+  tbody button:enabled:not([aria-pressed="true"]) { text-decoration: underline dotted; text-underline-offset: .25em; }
+  tbody button:disabled, tbody button:enabled + span { display: none; }
+  tbody th span { display: block; padding-block: .4rem; color: var(--accent); }
+  td { color: #bbcfe2; background: #122a40; border-radius: .2rem; }
+  td.pending { color: transparent; background: #0e2235; }
+  td:not(.selected) .chosen, td.pending span { display: none; }
+  td.pending::after { content: "·"; color: #4b687d; }
+  tr.active td:not(.pending) { background: #1d4867; color: white; }
+  tr.active button, tbody button:enabled:hover { background: var(--accent); color: var(--paper); }
+  td.selected { color: #142537; background: #ffc275; font-weight: 650; }
+  td.nearest { background: var(--accent); color: var(--paper); font-weight: 650; }
+  .result { margin-top: .75rem; min-height: 1.6em; color: #ffc275; }
+  @media (max-width: 45.999rem) {
+    .costs { padding: .05rem .9rem .25rem; margin: auto; width: min(100%, 25rem); }
+    table { border-spacing: 3px 2px; }
+    caption { text-align: center; padding: 0; margin-bottom: 0; }
+    thead th { padding-bottom: 0; }
+    .result { margin-top: .4rem; }
+    tbody button { min-height: 34px; }
+  }
+  @media (max-width: 24rem) {
+    .steps { justify-content: space-between; gap: .25rem; }
+    .steps span { display: none; }
+  }
+</style>

@@ -1,7 +1,6 @@
 export interface BookmarkLink {
   label: string;
   href: string;
-  note?: string;
 }
 
 export const essays: BookmarkLink[] = [
@@ -16,7 +15,6 @@ export const essays: BookmarkLink[] = [
   {
     label: "argmin blog (archive) and argmin substack",
     href: "https://www.argmin.net",
-    note: "and the archive at https://archives.argmin.net",
   },
   {
     label: "Andrej Karpathy",

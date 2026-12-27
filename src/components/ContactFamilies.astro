@@ -1,0 +1,300 @@
+---
+import ResearchStudy from "./ResearchStudy.astro";
+import paths from "../data/twoRobotContacts.json";
+import { publications } from "../data/publications";
+
+// Unit separation and duration. F uses the free cubic, P the symmetric example
+// (d = 2.05). PP, PPP, AP and PAP use the paper's data/phase/examples.json.
+// PA reverses AP. A uses cloud-1p15, row 5096 (zero-based). Arc pieces use
+// cubic Hermite interpolation of the integrated angular dynamics.
+// Each curve stores its end time and four successive (x,y) Bézier controls.
+// Points index curves ending at isolated contacts. Arc indices form a half-open range.
+const descriptions = {
+  F: "Free motion",
+  P: "One point",
+  PP: "Two points",
+  PPP: "Three points",
+  A: "One arc",
+  PA: "Point, then arc",
+  AP: "Arc, then point",
+  PAP: "Point, arc, point",
+};
+
+const patterns = Object.entries(paths).map(([code, { curves, points, arc }]) => {
+  const segments = (from = 0, to = curves.length) => {
+    const start = curves[from].xy.slice(0, 2);
+    return `M${start} C${curves.slice(from, to).map(c => c.xy.slice(2)).join(" ")}`;
+  };
+  const last = curves[curves.length - 1].xy;
+  return {
+    code,
+    name: descriptions[code as keyof typeof descriptions],
+    path: segments(),
+    start: curves[0].xy.slice(0, 2),
+    finish: last.slice(-2),
+    points: points.map(i => ({ t: curves[i].end, xy: curves[i].xy.slice(-2) })),
+    arc: arc.length ? {
+      path: segments(arc[0], arc[1]),
+      start: curves[arc[0] - 1].end,
+      end: curves[arc[1] - 1].end,
+    } : null,
+  };
+});
+---
+
+<ResearchStudy id="complete-characterization" title="A complete characterization">
+  <p>
+    Imagine watching the blue robot from the gold one. The blue robot can touch the edge of the disk
+    around you, but it cannot enter the disk.
+  </p>
+  <p>
+    For two robots starting and ending at rest, we proved that every optimal motion falls into
+    <a href={publications["two-robots"].arxiv}>one of eight families</a>.
+    <strong>F</strong> means free motion, <strong>P</strong> marks an isolated contact
+    and <strong>A</strong> denotes motion along a boundary arc. Read the letters in time order.
+  </p>
+  <div id="families" role="group" aria-label="Choose a contact pattern" class="grid grid-cols-4 gap-x-2 gap-y-1">
+    {patterns.map(({ code, name, points, arc }) => (
+      <button type="button" disabled data-pattern={code} aria-pressed={code === "PAP" ? "true" : "false"}
+        aria-label={`${code}, ${name}`}>
+        {code}
+        <svg viewBox="0 0 100 16" aria-hidden="true">
+          <path d="M2 8H98" stroke="currentColor" stroke-width="1.5" opacity=".6" />
+          {arc && <path d={`M${2 + 96 * arc.start} 8 H${2 + 96 * arc.end}`} stroke="#b53d4b" stroke-width="5"/>}
+          {points.map(({t}) => <circle cx={2 + 96 * t} cy="8" r="3.3" fill="#b53d4b"/>)}
+          <path class="cursor" d="M0 0V16" stroke="currentColor" stroke-width="2.2" />
+        </svg>
+      </button>
+    ))}
+  </div>
+
+  <Fragment slot="visual">
+    <div id="encounter">
+      <svg viewBox="0 0 640 400" role="img" aria-labelledby="pattern-title" class="w-full">
+        <title id="pattern-title">Relative motion with one point contact on either side of an arc</title>
+        <defs>
+          <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <path d="M0 0V12" stroke="#375371" stroke-width="2" />
+          </pattern>
+        </defs>
+        <circle cx="320" cy="248" r="125" fill="#12263c" />
+        <circle cx="320" cy="248" r="125" fill="url(#hatch)" stroke="#99b4cd" stroke-width="2" />
+        {patterns.map(({ code, name, path, start, finish, points, arc }, index) => (
+          <g data-case={code} display={code === "PAP" ? "inline" : "none"}>
+            <text x="23" y="42" font-size="25" font-weight="500" fill="white"><tspan fill="#78cefc" font-weight="600">{code}</tspan><tspan dx="16">{name}</tspan></text>
+            <text x="617" y="41" text-anchor="end" font-size="20" fill="#aec5db">0{index + 1} / 08</text>
+            <g transform="translate(320 248) scale(125 -125)">
+              <path d={path} fill="none" stroke="#78cefc" stroke-width=".025" />
+              <circle cx={start[0]} cy={start[1]} r=".045" fill="#78cefc" />
+              <circle cx={finish[0]} cy={finish[1]} r=".048" fill="#0a1626" stroke="#78cefc" stroke-width=".017" />
+              {arc && <path d={arc.path} fill="none" stroke="#ff8189" stroke-width=".066" stroke-linecap="round" />}
+              {points.map(({xy}) => <circle cx={xy[0]} cy={xy[1]} r=".061" fill="#ff8189" />)}
+            </g>
+          </g>
+        ))}
+        <line id="separation" x1="320" y1="248" x2="152" y2="248" stroke="#f8faff" stroke-opacity=".72" stroke-width="1.6" stroke-dasharray="5 6" />
+        <circle cx="320" cy="248" r="9" fill="#ffc571" stroke="#0a1626" stroke-width="2" />
+        <g id="traveler" transform="translate(152 248)">
+          <circle r="24" fill="#66caff" opacity=".18" />
+          <circle r="10" stroke="#66caff" stroke-width="6" fill="white" />
+        </g>
+      </svg>
+      <div hidden class="controls">
+        <input type="range" min="0" max="1000" step="1" value="500" aria-label="Time along the relative trajectory" />
+        <button type="button" aria-label="Play contact patterns">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+            <path class="play" d="M5 2 16 9 5 16Z"></path>
+            <path class="pause" d="M4 3h3.5v12H4zm6.5 0H14v12h-3.5z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <figcaption>
+      Red dots mark isolated contacts. Red curves show where the robots maintain the minimum separation.
+    </figcaption>
+  </Fragment>
+</ResearchStudy>
+
+<style>
+  #families button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 3.75rem;
+    gap: 0.125rem;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    border-bottom: 2px solid transparent;
+  }
+
+  #families button:enabled {
+    cursor: pointer;
+  }
+
+  #families button:enabled:hover, #families button[aria-pressed="true"] {
+    background: #e7eef6;
+    color: var(--color-accent);
+  }
+
+  #families button[aria-pressed="true"] {
+    border-color: currentColor;
+  }
+
+  #families svg {
+    width: 82%;
+    max-width: 6rem;
+  }
+
+  #families button:not([aria-pressed="true"]:enabled) .cursor {
+    display: none;
+  }
+
+  #encounter {
+    background: #0a1626;
+    color: white;
+  }
+
+  .controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0.75rem 0.5rem 1rem;
+  }
+
+  .controls input {
+    min-width: 0;
+    flex: 1;
+    height: 2.5rem;
+    accent-color: white;
+    cursor: pointer;
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+    background: rgb(0 0 0 / 75%);
+  }
+
+  .controls :focus-visible {
+    outline-color: white;
+  }
+
+  button:not(.playing) .pause, button.playing .play {
+    display: none;
+  }
+</style>
+
+<script>
+  import paths from "../data/twoRobotContacts.json";
+
+  const viewer = document.querySelector<HTMLElement>("#encounter")!;
+  const options = Array.from(document.querySelectorAll<HTMLButtonElement>("#families button"));
+  const drawings = viewer.querySelectorAll<SVGGElement>("[data-case]");
+  const cursors = document.querySelectorAll<SVGPathElement>("#families .cursor");
+  const title = viewer.querySelector("title")!;
+  const separation = viewer.querySelector<SVGLineElement>("#separation")!;
+  const robot = viewer.querySelector<SVGGElement>("#traveler")!;
+  const controls = viewer.querySelector<HTMLElement>(".controls")!;
+  const slider = controls.querySelector("input")!;
+  const button = controls.querySelector("button")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const data = matchMedia("(prefers-reduced-data: reduce)");
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const prefersStill = () => motion.matches || data.matches || connection?.saveData === true;
+  let playing = "IntersectionObserver" in window && !prefersStill();
+  let selected = playing ? 0 : options.length - 1;
+  let elapsed = 0;
+  let visible = false;
+  let frame = 0;
+  let previous = 0;
+  const duration = 6000;
+
+  function draw() {
+    // Each Bézier segment has its own duration. Constant speed along the
+    // SVG path would put the contacts at the wrong times.
+    const curves = paths[options[selected].dataset.pattern as keyof typeof paths].curves;
+    const t = Math.min(1, elapsed / duration);
+    const index = curves.findIndex(piece => t <= piece.end);
+    const { end, xy } = curves[index];
+    const start = index ? curves[index - 1].end : 0;
+    const u = (t - start) / (end - start);
+    const v = 1 - u;
+    const coordinate = (i: number) => v ** 3 * xy[i] + 3 * u * v * v * xy[i+2]
+      + 3 * u * u * v * xy[i+4] + u ** 3 * xy[i+6];
+    const x = 320 + 125 * coordinate(0);
+    const y = 248 - 125 * coordinate(1);
+    robot.setAttribute("transform", `translate(${x} ${y})`);
+    separation.setAttribute("x2", String(x));
+    separation.setAttribute("y2", String(y));
+    cursors[selected].setAttribute("transform", `translate(${2 + 96 * t} 0)`);
+    slider.valueAsNumber = t * 1000;
+  }
+
+  function show(index: number) {
+    selected = index;
+    // Leave the contact markers unobstructed when viewing a still.
+    const still = options[index].dataset.pattern === "AP" ? 0.72 : 0.28;
+    elapsed = playing ? 0 : duration * still;
+    options.forEach((option, i) => {
+      option.setAttribute("aria-pressed", String(i === selected));
+      drawings[i].setAttribute("display", i === selected ? "inline" : "none");
+    });
+    const label = options[index].getAttribute("aria-label")!;
+    title.textContent = `Relative trajectory, ${label}`;
+    slider.setAttribute("aria-label", `Time along the relative trajectory, ${label}`);
+    draw();
+  }
+
+  function tick(now: number) {
+    elapsed += previous ? now - previous : 0;
+    previous = now;
+    if (elapsed >= duration + 700) show((selected + 1) % options.length);
+    else draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    previous = 0;
+    button.classList.toggle("playing", playing);
+    button.setAttribute("aria-label", playing ? "Pause contact patterns" : "Play contact patterns");
+    if (visible && !document.hidden && playing) frame = requestAnimationFrame(tick);
+  }
+
+  options.forEach((option, index) => {
+    option.disabled = false;
+    option.addEventListener("click", () => show(index));
+  });
+  button.addEventListener("click", () => {
+    playing = !playing;
+    sync();
+  });
+  slider.addEventListener("input", () => {
+    playing = false;
+    sync();
+    elapsed = duration * slider.valueAsNumber / 1000;
+    draw();
+  });
+  document.addEventListener("visibilitychange", sync);
+  for (const setting of [motion, data]) {
+    setting.addEventListener("change", () => {
+      if (prefersStill()) playing = false;
+      sync();
+    });
+  }
+  show(selected);
+  controls.hidden = false;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.4;
+      sync();
+    }, { threshold: 0.4 }).observe(viewer);
+  } else {
+    visible = true;
+    sync();
+  }
+</script>

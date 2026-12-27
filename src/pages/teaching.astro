@@ -7,13 +7,15 @@ import {
   teachingPositions,
 } from "../data/students";
 
-const ongoing = students.filter((s) => s.ongoing);
-const completed = students.filter((s) => !s.ongoing);
+const byName = new Intl.Collator("en");
+const roster = [...students].sort((a, b) =>
+  byName.compare(a.familyName, b.familyName) || byName.compare(a.givenName, b.givenName)
+);
 ---
 
 <BaseLayout
   title="Teaching & supervision"
-  description="Teaching, mentoring, and students supervised by Antonio Terpin."
+  description="Students I have worked with on research projects, theses and teaching at ETH Zurich, and the courses I have taught."
 >
   <section class="shell pt-10 md:pt-14 pb-6">
     <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Teaching & supervision" }]} />
@@ -23,46 +25,44 @@ const completed = students.filter((s) => !s.ongoing);
     <div class="max-w-2xl">
       <h1 class="display text-4xl md:text-5xl text-[color:var(--color-ink)]">Teaching &amp; supervision.</h1>
       <p class="mt-4 text-lg text-[color:var(--color-ink-2)] leading-relaxed">
-        I supervise students at ETH and lead the teaching team for our
-        Programming and Optimal Control class with Raff. Always happy to talk
-        to motivated students — send your transcripts and a brief description
-        of a project you've worked on to{" "}
+        At ETH Zurich, I supervise student projects and teach Dynamic Programming and Optimal Control
+        with Raff D’Andrea. If you are interested in working with me, please send your transcripts
+        and a brief description of a project you have worked on to{" "}
         <a class="text-[color:var(--color-accent)] underline underline-offset-2" href="mailto:aterpin@ethz.ch">aterpin@ethz.ch</a>.
       </p>
     </div>
   </section>
 
-  {ongoing.length > 0 && (
-    <section class="shell pb-8">
-      <h2 class="display text-xl text-[color:var(--color-ink)] mb-3">Ongoing students</h2>
-      <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[color:var(--color-ink-2)] leading-relaxed marker:text-[color:var(--color-muted)]">
-        {ongoing.map((s) => (
-          <li>
-            <span class="text-[color:var(--color-muted)]">{s.year}</span>
-            {" — "}
-            <span class="text-[color:var(--color-ink)]">{s.name}</span>
-            <span class="text-[color:var(--color-muted)]">{`, ${s.project}.`}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
-
-  <section class="shell pb-8">
-    <h2 class="display text-xl text-[color:var(--color-ink)] mb-3 mt-4">Past students</h2>
-    <ul class="list-disc pl-5 space-y-2 text-[15px] text-[color:var(--color-ink-2)] leading-relaxed marker:text-[color:var(--color-muted)]">
-      {completed.map((s) => (
-        <li>
-          <span class="text-[color:var(--color-muted)]">{s.year}</span>
-          {" — "}
-          <span class="text-[color:var(--color-ink)]">{s.name}</span>
-          {", "}
-          <span class="text-[color:var(--color-ink-2)]">{s.project}.</span>
-          {s.description && (
-            <span class="inline-links text-[color:var(--color-muted)]">
-              {" "}<Fragment set:html={s.description} />
-            </span>
-          )}
+  <section class="shell pb-8" aria-labelledby="students">
+    <h2 id="students" class="display text-xl mb-4 mt-4">Supervision</h2>
+    <ul class="border-y border-line divide-y divide-line">
+      {roster.map(({ givenName, familyName, website, activities }) => (
+        <li class="grid md:grid-cols-[24%_1fr] gap-x-8 gap-y-1.5 py-4">
+          <h3 class="font-semibold leading-6 text-pretty inline-links">
+            {website ? <a href={website}>{givenName} {familyName}</a> : `${givenName} ${familyName}`}
+          </h3>
+          <ul class:list={[
+            "space-y-2 text-[15px] leading-6 text-ink-2 inline-links",
+            { "list-disc marker:text-muted pl-5 md:pl-0": activities.length > 1 },
+          ]}>
+            {activities.map(({ role, course, title, years, ongoing, description, href }) => (
+              <li>
+                <div class="max-md:text-balance md:grid md:grid-cols-[1fr_auto] md:gap-x-5">
+                  <span>
+                    {role && <span class="text-muted">{role}{course && ` in ${course}`} — </span>}
+                    {href ? <a href={href}>{title}</a> : title}
+                  </span>
+                  {years && (
+                    <span class="text-sm leading-6 text-muted whitespace-nowrap tabular-nums">
+                      <span class="md:hidden"> · </span>
+                      {ongoing && <span class="text-accent">Ongoing · </span>}{years}
+                    </span>
+                  )}
+                  {description && <p class="md:col-start-1 text-sm leading-relaxed text-muted text-pretty" set:html={description} />}
+                </div>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>

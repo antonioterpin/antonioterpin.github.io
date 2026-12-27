@@ -1,152 +1,428 @@
-export interface Student {
-  name: string;
-  project: string;
-  year: number;
+import { flowLinks, publications } from "./publications";
+
+interface Activity {
+  role?: "Class project" | "Side project" | "Semester project" | "Bachelor’s thesis" | "Master’s thesis" | "Teaching assistant";
+  course?: string;
+  title: string;
+  years?: string;
   ongoing?: boolean;
   description?: string;
-  acknowledgment?: string;
+  href?: string;
 }
 
-export const students: Student[] = [
-  // Ongoing
-  {
-    name: "Leander Hoffmann",
-    project:
-      "Advanced diffuser design for a low-cost, tabletop water channel",
-    year: 2026,
-    ongoing: true,
-  },
-  {
-    name: "Alexander Przybysz",
-    project:
-      "Designing a morphing airfoil for fluid control in a tabletop water channel",
-    year: 2026,
-    ongoing: true,
-  },
-  {
-    name: "Federico De Giorgi",
-    project:
-      "Designing a multi-element wing for fluid control in a tabletop water channel",
-    year: 2026,
-    ongoing: true,
-  },
-  {
-    name: "Mattia De Martino",
-    project:
-      "Hard-constrained reinforcement learning with orthogonal projection layers for fluid control",
-    year: 2026,
-    ongoing: true,
-  },
+export interface Student {
+  givenName: string;
+  familyName: string;
+  website?: string;
+  activities: Activity[];
+}
 
-  // Completed
+const optimalControl = "Dynamic Programming and Optimal Control";
+
+function teachingAssistant(years: string): Activity {
+  return { role: "Teaching assistant", title: optimalControl, years };
+}
+
+const realTimePiv: Activity = {
+  role: "Class project",
+  course: "Perception and Learning for Robotics",
+  title: "Real-time PIV for fluid control",
+  years: "2025",
+};
+
+const pivRefinement: Activity = {
+  role: "Class project",
+  course: "Advanced Topics in Control",
+  title: "PIV refinement with ADMM",
+  href: flowLinks["piv-admm"],
+  years: "2025",
+};
+
+const fluidicPinball: Activity = {
+  role: "Side project",
+  title: "Flow tracking in the wake of a fluidic pinball using deep reinforcement learning",
+};
+
+export const students: Student[] = [
   {
-    name: "Jan A. Kamm",
-    project: "Bachelor Thesis — Multi-agent path planning (Way of Water)",
-    year: 2025,
-    description:
-      "Jan worked on multi-agent path planning within the Way of Water (WoW) project. Two publications in preparation.",
+    givenName: "Francesco",
+    familyName: "Banelli",
+    activities: [
+      {
+        role: "Semester project",
+        title: "ART of PIV: Agentic Real-Time Particle Image Velocimetry for Active Flow Control",
+        years: "2026",
+        description:
+          `As the flow changes, the best way to measure it can change too. Francesco and I trained an agent to choose a flow estimator for each new pair of particle images within a fixed time budget. <a href="${flowLinks["art-of-piv"]}">Published paper</a>`,
+      },
+      {
+        ...realTimePiv,
+        description:
+          `Francesco helped build <a href="${flowLinks["flow-gym"]}">Flow Gym</a> to compare the speed and accuracy of flow estimators on experimental images and images generated with <a href="${flowLinks.synthpix}">SynthPix</a>. These tests yielded preliminary results for <a href="${flowLinks["art-of-piv"]}">ART of PIV</a>.`,
+      },
+      {
+        ...pivRefinement,
+        description:
+          "Working with Alan Bonomi and me, Francesco trained a model to flag unreliable velocity estimates at each point in an image. We then combined the remaining estimates into a single flow field.",
+      },
+      {
+        ...fluidicPinball,
+        description:
+          "Francesco helped Alan Bonomi and me train an agent to spin three cylinders in the water channel so that water flows through one side of their wake while the other stays nearly still. Publication in preparation.",
+      },
+    ],
   },
   {
-    name: "Francesco Banelli",
-    project:
-      "Semester Project — ART of PIV: Agentic real-time optical-flow PIV",
-    year: 2026,
-    description:
-      'Publication in preparation. Earlier with me: ADMM for PIV refinement (<a href="https://activefluidcontrol.com/research#piv-admm" target="_blank" rel="noopener">PIV-ADMM</a>) and Real-time PIV for fluid control (contributed to <a href="https://activefluidcontrol.com/research#synthpix" target="_blank" rel="noopener">SynthPix</a> and <a href="https://activefluidcontrol.com/research#flow-gym" target="_blank" rel="noopener">Flow Gym</a>).',
+    givenName: "Marius",
+    familyName: "Baumann",
+    activities: [teachingAssistant("2025")],
   },
   {
-    name: "Alan Bonomi",
-    project:
-      "Semester Project — FlowGames: software stack for adversarial fluid control",
-    year: 2026,
-    description:
-      'Publication in preparation. Earlier with me: ADMM for PIV refinement (<a href="https://activefluidcontrol.com/research#piv-admm" target="_blank" rel="noopener">PIV-ADMM</a>) and Real-time PIV for fluid control (contributed to <a href="https://activefluidcontrol.com/research#synthpix" target="_blank" rel="noopener">SynthPix</a> and <a href="https://activefluidcontrol.com/research#flow-gym" target="_blank" rel="noopener">Flow Gym</a>).',
+    givenName: "Alan",
+    familyName: "Bonomi",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "Open-loop reinforcement learning",
+        years: "2026",
+        ongoing: true,
+        description:
+          "Alan is studying how an agent can improve a sequence of actions from one experiment to the next without relying on measurements to adjust its actions during a run.",
+      },
+      {
+        role: "Semester project",
+        title: "FlowGames: software stack for adversarial fluid control",
+        years: "2026",
+        description:
+          "Alan helped build the software we use to study how two controllers with opposing goals interact in the water channel. Publication in preparation.",
+      },
+      {
+        ...realTimePiv,
+        description:
+          `Alan helped develop <a href="${flowLinks.synthpix}">SynthPix</a>, which generates pairs of particle images from a known flow field. We used them to test estimators in <a href="${flowLinks["flow-gym"]}">Flow Gym</a> and obtain preliminary results for <a href="${flowLinks["art-of-piv"]}">ART of PIV</a>.`,
+      },
+      {
+        ...pivRefinement,
+        description:
+          "To combine several estimates of the same flow, Alan worked with Francesco Banelli and me on ways to reject outliers and carry information from one pair of images to the next.",
+      },
+      {
+        ...fluidicPinball,
+        description:
+          "In the water channel, Alan and I trained an agent to spin three cylinders so that water flows through one side of their wake while the other stays nearly still. Publication in preparation.",
+      },
+    ],
   },
   {
-    name: "Max Stoll",
-    project:
-      "Semester Project — Prediction step in particle-tracking pipelines",
-    year: 2026,
-    description: "Publication in preparation.",
+    givenName: "Matteo",
+    familyName: "Cascone",
+    activities: [teachingAssistant("2026")],
   },
   {
-    name: "Oscar Von Löhneysen",
-    project:
-      "Master Thesis — Semi-Explicit MPC with Hard-Constrained Neural Networks",
-    year: 2025,
-    description:
-      "Oscar implemented and tested the Pinet architecture for model predictive control, showcasing its application on several physical systems, including the magic box.",
+    givenName: "Anthony N.",
+    familyName: "Czubarow",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "The magic box",
+        years: "2025",
+        description:
+          `Anthony built the first prototype of the magic box and joined Raff’s group for his PhD in January 2026. In a <a href="${publications["inverted-pendulum"].arxiv}">paper on arXiv</a>, Anthony, Raff and I show how to use a time-of-flight camera to balance an inverted pendulum on a cart that moves along one axis.`,
+      },
+    ],
   },
   {
-    name: "Fabian Weber",
-    project:
-      "Master Thesis — Design improvement and realization of a tabletop water channel",
-    year: 2025,
-    description:
-      'Fabian contributed to the design and realization of version 2.0 of the tabletop water channel used in our <a href="https://activefluidcontrol.com/hardware/v1" target="_blank" rel="noopener">fluids experiments</a>. He joined Raff\'s group as a research assistant.',
+    givenName: "Federico",
+    familyName: "De Giorgi",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Designing a multi-element wing for fluid control in a tabletop water channel",
+        years: "2026",
+        description: "Publication in preparation.",
+      },
+    ],
   },
   {
-    name: "Alain Schöbi",
-    project:
-      "Master Thesis — Distributionally Robust Linear Quadratic Regulator",
-    year: 2025,
-    description:
-      'During his master thesis, Alain joined our project on <a href="https://arxiv.org/abs/2410.22826" target="_blank" rel="noopener">distributionally robust control</a>, contributing substantially to the development of theoretical results and numerical algorithms. He was awarded the <a href="https://ethz.ch/en/the-eth-zurich/education/awards/eth-medal.html" target="_blank" rel="noopener">ETH Medal</a> for his thesis and is joining Daniel Kuhn\'s group for his PhD.',
+    givenName: "Mattia",
+    familyName: "De Martino",
+    activities: [
+      {
+        role: "Semester project",
+        title:
+          "Hard-constrained reinforcement learning with orthogonal projection layers for fluid control",
+        years: "2026",
+        description: "Publication in preparation.",
+      },
+    ],
   },
   {
-    name: "Anthony N. Czubarow",
-    project: "Master Thesis — The magic box",
-    year: 2025,
-    description:
-      "Anthony realized the first prototype of the magic box, a physical system that will create wonder when completed. The work has been submitted for publication, and he is joining Raff's group in January 2026 for his PhD.",
+    givenName: "Martin",
+    familyName: "Gadea",
+    activities: [
+      {
+        role: "Semester project",
+        title:
+          "Learning diffusion at lightspeed: an application to single-cell dynamics prediction",
+        years: "2023",
+        description:
+          'Martin worked with me and Nicolas Lanzetti to develop the single-cell biology application for <a href="https://jkonet-star.readthedocs.io/en/latest/" target="_blank" rel="noopener">Learning diffusion at lightspeed</a>.',
+      },
+    ],
   },
   {
-    name: "Nicola Taddei",
-    project: "Semester Project — The 1D ARC challenge",
-    year: 2025,
-    description:
-      "Nicola implemented and tested several algorithms to solve a 1D version of the ARC challenge. He is going to do his master thesis with me as well.",
+    givenName: "Gennaro",
+    familyName: "Guidone",
+    activities: [teachingAssistant("2025")],
   },
   {
-    name: "Maximilian Stralz",
-    project: "Semester Project — Baselines for closed-loop fluid control",
-    year: 2025,
-    description:
-      "Max contributed to the proof of concept of the baseline collection pipeline for our fluids control experiment. He joined Gioele Zardini's group for his master thesis at MIT.",
+    givenName: "Leander",
+    familyName: "Hoffmann",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Advanced diffuser design for a low-cost, tabletop water channel",
+        years: "2026",
+        description:
+          "Leander helped Fabian Weber and me redesign the diffuser in our tabletop water channel. We reduced the number of propellers from three to two and narrowed the diffuser’s opening angle to reduce the risk of flow separation along its walls.",
+      },
+    ],
   },
   {
-    name: "Philip Pawlowsky",
-    project: "Semester Project — Volumetric fluid-flow estimation",
-    year: 2025,
-    description: "Publication in preparation.",
+    givenName: "Matteo",
+    familyName: "Ingrao",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Continual learning for active flow control",
+        years: "2026",
+        ongoing: true,
+      },
+    ],
   },
   {
-    name: "Alessandro Bretecher",
-    project: "Semester Project — CFD analysis of a tabletop water channel",
-    year: 2025,
+    givenName: "Jan A.",
+    familyName: "Kamm",
+    website: "https://jankamm.com/",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "On fundamental properties of active flow control",
+        years: "2026",
+        ongoing: true,
+      },
+      {
+        role: "Semester project",
+        title: "Contact-based optimization for collision-free motion planning",
+        href: "https://jankamm.com/talks/semester-project/",
+        years: "2026",
+        description:
+          `Building on our <a href="${publications["two-robots"].arxiv}">analysis of optimal paths for two robots</a>, we developed a method to <a href="${publications["million-robots"].arxiv}">plan paths for up to a million robots</a> in simulation. Jan and I are now working with an industrial partner on a large-scale deployment.`,
+      },
+      {
+        role: "Bachelor’s thesis",
+        title: "Trajectory Planning for Hundreds of Floating Robots",
+        years: "2026",
+        description:
+          `Jan developed a motion planner for the <a href="/research/motion-planning/#way-of-water">Way of Water</a> fleet. His thesis earned him the <a href="https://www.sga-asspa.ch/">2026 SGA Award</a> from the Swiss Society for Automatic Control and led to our <a href="${publications["floating-robots"].arxiv}">IROS 2026 paper</a>.`,
+      },
+    ],
   },
   {
-    name: "Youran Wu",
-    project:
-      "Semester Project — Preliminary design of particle seeding for a tabletop water channel",
-    year: 2025,
-    description:
-      "Youran built a proof of concept of a system to automatically regulate seeding density in a tabletop water channel, enabling high-quality flow visualization.",
+    givenName: "Cara",
+    familyName: "Koepele",
+    activities: [teachingAssistant("2023")],
   },
   {
-    name: "Alessandro B. Villanueva",
-    project: "Semester Project — Analysis of a tabletop water channel (v0)",
-    year: 2024,
-    description:
-      'Alessandro analyzed a first version of the tabletop water channel used in our <a href="https://activefluidcontrol.com/hardware/v0" target="_blank" rel="noopener">fluids experiments</a>.',
+    givenName: "Simone",
+    familyName: "Licciardi",
+    activities: [teachingAssistant("2026")],
   },
   {
-    name: "Martin Gadea",
-    project:
-      "Semester Project — Learning diffusion at lightspeed: an application to single-cell dynamics prediction",
-    year: 2023,
-    description:
-      'Martin\'s work was part of the <a href="https://jkonet-star.readthedocs.io/en/latest/" target="_blank" rel="noopener">Learning diffusion at lightspeed</a> project.',
+    givenName: "Aleksa",
+    familyName: "Madzarevic",
+    activities: [teachingAssistant("2026")],
+  },
+  {
+    givenName: "Alvaro",
+    familyName: "Mandado Diaz",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Quantum computing for active flow control",
+        years: "2026",
+        ongoing: true,
+      },
+    ],
+  },
+  {
+    givenName: "Luxin-Gabriel",
+    familyName: "Matasaru",
+    activities: [
+      {
+        role: "Bachelor’s thesis",
+        title: "World models for active flow control",
+        years: "2026",
+        ongoing: true,
+      },
+    ],
+  },
+  {
+    givenName: "Philip",
+    familyName: "Pawlowsky",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Volumetric fluid-flow estimation",
+        years: "2025",
+        description: "Publication in preparation.",
+      },
+      teachingAssistant("2023–2024"),
+    ],
+  },
+  {
+    givenName: "Margot",
+    familyName: "Perrichon de La Rochebrochard",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Building a digital twin for the tabletop water channel",
+        years: "2026",
+        ongoing: true,
+      },
+    ],
+  },
+  {
+    givenName: "Alexander",
+    familyName: "Przybysz",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "Designing a morphing airfoil for fluid control in a tabletop water channel",
+        years: "2026",
+        description:
+          "Alex worked with me and Anthony N. Czubarow on morphing wing control. He designed and built the wing and trained reinforcement learning agents directly in the water channel. His objectives included maximizing the lift-to-drag ratio and minimizing drag. He also explored static optimization by searching for the best fixed wing shape through physical experiments. After completing his thesis, Alex joined Raff’s group as a member of the technical staff. Publication in preparation.",
+      },
+    ],
+  },
+  {
+    givenName: "Alain",
+    familyName: "Schöbi",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "Distributionally Robust Linear Quadratic Regulator",
+        href: publications["stationary-lqg"].arxiv,
+        years: "2025",
+        description:
+          `<a href="${publications["stationary-lqg"].doi}">Published paper</a> in <em>IEEE Control Systems Letters</em>. Alain worked with me and Nicolas Lanzetti on distributionally robust control, contributing substantially to the development of theoretical results and numerical algorithms. He was awarded the <a href="https://ethz.ch/en/the-eth-zurich/education/awards/eth-medal.html" target="_blank" rel="noopener">ETH Medal</a> for his thesis and is joining Daniel Kuhn’s group for his PhD.`,
+      },
+      teachingAssistant("2023"),
+    ],
+  },
+  {
+    givenName: "Max",
+    familyName: "Stoll",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Prediction step in particle-tracking pipelines",
+        years: "2026",
+        description: "Publication in preparation.",
+      },
+    ],
+  },
+  {
+    givenName: "Maximilian",
+    familyName: "Stralz",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Baselines for closed-loop fluid control",
+        years: "2025",
+        description:
+          "Max helped me prototype a system for collecting baseline data in my flow control experiment. He joined Gioele Zardini’s group for his master’s thesis at MIT.",
+      },
+      teachingAssistant("2024"),
+    ],
+  },
+  {
+    givenName: "Nicola",
+    familyName: "Taddei",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "Choreography Planning from Human Feedback",
+        years: "2026",
+        description:
+          'Nicola worked with me, Thomas Bi and Panagiotis D. Grontas to help artists choreograph the <a href="/research/motion-planning/#way-of-water">Way of Water</a> fleet of floating robots. Using reinforcement learning from human feedback (RLHF), he trained a model to suggest new variations based on which of two choreographies an artist preferred. Publication in preparation. Nicola is now joining Davide Scaramuzza’s <a href="https://rpg.ifi.uzh.ch/">Robotics and Perception Group</a> at the University of Zurich as a PhD student.',
+      },
+      {
+        role: "Semester project",
+        title: "The 1D ARC challenge",
+        years: "2025",
+        description:
+          "Nicola implemented and tested several algorithms to solve a 1D version of the ARC challenge.",
+      },
+      teachingAssistant("2024–2025"),
+    ],
+  },
+  {
+    givenName: "Alessandro B.",
+    familyName: "Villanueva",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Analysis of a tabletop water channel (v0)",
+        years: "2025",
+        description:
+          'Alessandro made preliminary analyses of the first version of the tabletop water channel I used in my <a href="https://activefluidcontrol.com/hardware/v0" target="_blank" rel="noopener">flow control experiments</a>.',
+      },
+    ],
+  },
+  {
+    givenName: "Oscar",
+    familyName: "Von Löhneysen",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "Semi-Explicit MPC with Hard-Constrained Neural Networks",
+        years: "2025",
+        description:
+          "Oscar worked with me and Panagiotis D. Grontas on model predictive control. He implemented the Πnet architecture and tested it on several physical systems, including the magic box.",
+      },
+    ],
+  },
+  {
+    givenName: "Fabian",
+    familyName: "Weber",
+    activities: [
+      {
+        role: "Master’s thesis",
+        title: "Design improvement and realization of a tabletop water channel",
+        years: "2025",
+        description:
+          'Fabian helped design and build version 2.0 of the tabletop water channel I use in my <a href="https://activefluidcontrol.com/hardware/v1" target="_blank" rel="noopener">flow control experiments</a>. He joined Raff’s group as a research assistant. Publication in preparation.',
+      },
+    ],
+  },
+  {
+    givenName: "Laurens",
+    familyName: "Wieringa",
+    activities: [teachingAssistant("2026")],
+  },
+  {
+    givenName: "Youran",
+    familyName: "Wu",
+    activities: [
+      {
+        role: "Semester project",
+        title: "Preliminary design of particle seeding for a tabletop water channel",
+        years: "2025",
+        description:
+          "Youran built a proof of concept of a system to automatically regulate seeding density in a tabletop water channel, enabling high-quality flow visualization.",
+      },
+    ],
   },
 ];
 
@@ -172,52 +448,42 @@ export interface TeachingPosition {
   role: string;
   instructor?: string;
   notes?: string;
-  team?: string[];
 }
 
 export const teachingPositions: TeachingPosition[] = [
   {
-    course: "Programming and Optimal Control",
+    course: optimalControl,
     url: "https://idsc.ethz.ch/education/lectures/optimal-control.html",
-    years: "2023–2024",
-    role: "Head TA",
-    instructor: "Raff D'Andrea",
+    years: "2023–2026",
+    role: "Head teaching assistant",
+    instructor: "Raff D’Andrea",
     notes:
-      "Responsible for material, exercises, and exam. The class grew from ~200 students in 2023 to more than 450 in 2025.",
-    team: [
-      "Alain Schöbi (2023)",
-      "Philip Pawlowsky (2023–2024)",
-      "Cara Koepele (2023)",
-      "Maximilian Stralz (2024)",
-      "Nicola Taddei (2024–2025)",
-      "Marius Baumann (2025)",
-      "Gennaro Guidone (2025)",
-    ],
+      "I led the teaching team, prepared course materials and exams, taught recitations and gave guest lectures. Enrollment grew from 331 to 521 students.",
   },
   {
     course: "Applied Compositional Thinking for Engineers I & II",
     url: "https://applied-compositional-thinking.engineering",
     years: "2022–2023",
-    role: "Teaching Assistant",
+    role: "Teaching assistant",
     instructor: "Andrea Censi",
   },
   {
     course: "Linear System Theory",
     url: "https://federico-ramponi.unibs.it/docs/linsys2014.pdf",
     years: "2021",
-    role: "Teaching Assistant",
+    role: "Teaching assistant",
   },
   {
     course: "Control Systems",
     url: "https://www.vvz.ethz.ch/Vorlesungsverzeichnis/lerneinheit.view?lerneinheitId=147945&semkez=2021W&ansicht=LEHRVERANSTALTUNGEN&lang=en",
     years: "2021",
-    role: "Teaching Assistant",
+    role: "Teaching assistant",
     instructor: "Florian Dörfler",
   },
   {
     course: "Linear Algebra",
     years: "2020",
-    role: "Teaching Assistant",
-    notes: "In Udine.",
+    role: "Teaching assistant",
+    notes: "I assisted with this course in Udine.",
   },
 ];

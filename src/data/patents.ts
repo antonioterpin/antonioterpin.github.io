@@ -8,10 +8,10 @@ export interface Patent {
 
 export const patents: Patent[] = [
   {
-    title: "Path planning for UAV in warehouses",
-    authors: ["<b>A. Terpin</b>", "T. Horvat", "M. Hehn"],
+    title: "Path planning graph generation and real-time path planning for autonomous vehicles",
+    authors: ["A. Terpin", "T. Horvat", "M. F. Hehn"],
     year: 2024,
-    jurisdiction: "US patent",
+    jurisdiction: "US Patent Application 18/378,525",
     url: "https://patents.google.com/patent/US20240118089A1/en",
   },
 ];

@@ -1,0 +1,97 @@
+---
+import { directions } from "../data/directions";
+
+interface Props {
+  direction: keyof typeof directions;
+  id?: string;
+}
+
+const { direction, id } = Astro.props;
+const { title, href } = directions[direction];
+---
+
+<article id={id}>
+  <h3>
+    <a href={href}>
+      <span>{title}</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </h3>
+  <div class="visual">
+    <slot />
+  </div>
+</article>
+
+<style>
+  article {
+    --inset: clamp(0.875rem, 3vw, 2rem);
+    --extra: clamp(0rem, 5rem - 7vw, 2.5rem);
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    font-size: clamp(1rem, 0.8rem + 0.8vw, 1.375rem);
+    background: #0a1422;
+  }
+
+  h3 {
+    font-weight: 550;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  /* The link fills the frame. The video buttons remain separate, above it. */
+  a {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65em;
+    padding: var(--inset);
+    text-wrap: balance;
+    --shade: max(var(--extra), var(--inset) + 1.15em);
+    color: white;
+    background: linear-gradient(to bottom,
+      #0a1422 var(--extra),
+      rgb(6 14 26 / 72%) var(--shade),
+      transparent calc(var(--shade) + 3em));
+  }
+
+  .arrow { flex: none; }
+
+  .visual {
+    /* Keep the 32:13 footage intact and allow for a wrapped heading on phones. */
+    height: calc(100cqi * 13 / 32 + var(--extra));
+    padding-top: var(--extra);
+  }
+
+  .visual > :global(*),
+  .visual :global(video) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .visual :global(video) {
+    object-fit: contain;
+  }
+
+  /* The map is already dark. Leave the top row of drones visible. */
+  #probability-spaces a {
+    background: linear-gradient(to bottom,
+      rgb(6 14 26 / 50%) var(--shade),
+      transparent calc(var(--shade) + 1.25em));
+  }
+
+  /* Keep the controls clear of the image samples and ferrofluid footage. */
+  :is(#probability-spaces, #other) .visual :global(button) {
+    left: clamp(.125rem, 1.5cqi, .75rem);
+    right: auto;
+  }
+
+  a:is(:hover, :focus-visible) span:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 0.065em;
+    text-underline-offset: 0.16em;
+  }
+</style>

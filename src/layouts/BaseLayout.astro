@@ -11,7 +11,7 @@ interface Props {
 
 const {
   title,
-  description = "Antonio Terpin — PhD researcher at ETH Zürich working on AI for science, optimization, and active fluid control.",
+  description = "Antonio Terpin, PhD student at ETH Zurich studying learning and control in physical systems.",
   ogImage = "/media/people/me.jpeg",
 } = Astro.props;
 
@@ -33,7 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://antonioterp
     <meta property="og:image" content={ogImage} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/media/people/me.jpeg" type="image/jpeg" />
+    <link rel="icon" href="/media/people/favicon.webp" type="image/webp" />
     <link rel="preconnect" href="https://rsms.me/" />
     <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
   </head>

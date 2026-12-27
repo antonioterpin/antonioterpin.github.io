@@ -1,0 +1,37 @@
+---
+interface Props {
+  name: "zurich" | "venice";
+  location: string;
+  description: string;
+}
+const { name, location, description } = Astro.props;
+const path = `/media/research/paths-${name}`;
+---
+
+<figure class="formation">
+  <img src={`${path}.webp`} width="792" height="528" class="w-full" loading="lazy" alt={description} />
+  <label hidden class="items-center gap-4 text-sm text-muted mt-2">
+    <span class="sr-only">{location} trajectory</span>
+    Frame <output class="tabular-nums -ml-2">4 of 4</output>
+    <input type="range" min="1" max="4" value="4" class="flex-1 w-0 h-9 accent-accent cursor-pointer" />
+  </label>
+  <figcaption>{location}. <slot /></figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".formation").forEach(figure => {
+    const slider = figure.querySelector("input")!;
+    const label = figure.querySelector("label")!;
+    const image = figure.querySelector("img")!;
+    const source = image.src;
+    const frame = figure.querySelector("output")!;
+    const update = () => {
+      const n = slider.value;
+      frame.value = `${n} of 4`;
+      image.src = n === "4" ? source : source.replace(".webp", `-${n}.webp`);
+    };
+    slider.addEventListener("input", update);
+    label.hidden = false;
+    label.classList.add("flex");
+  });
+</script>
